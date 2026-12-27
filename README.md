@@ -2,9 +2,34 @@
 
 **FaxinaMac** é um utilitário nativo para macOS que ajuda a liberar espaço em disco com segurança e transparência. Ele mede caches, logs, versões antigas de ferramentas de desenvolvimento, containers Docker e outros arquivos que costumam acumular com o tempo — mostrando o tamanho de cada item antes de você decidir o que apagar.
 
-![Tela principal do FaxinaMac](docs/screenshot.png)
-
 Foi feito pensando no dia a dia de quem desenvolve no macOS: em vez de um “limpar tudo” genérico, o FaxinaMac separa o que é seguro do que é irreversível, bloqueia itens em uso e deixa você escolher exatamente o que remover.
+
+## Telas
+
+### Visão geral
+![Visão geral do FaxinaMac](docs/screenshot.png)
+
+A **Visão geral** resume o que dá para liberar, itens que merecem revisão manual, permissões de disco, estado do Docker e a privacidade — além dos cartões de **Disco**, **Liberável** e **Marcado** com barras de progresso.
+
+### Limpeza
+![Tela de Limpeza do FaxinaMac](docs/limpeza.png)
+
+A **Limpeza** mostra o total marcado em destaque, busca por item, filtros “Todos” e “Só selecionáveis”, ordenação por tamanho ou nome, categorias recolhíveis e checkboxes por item. Itens irreversíveis aparecem com ⚠ e itens em uso ficam bloqueados (“Em uso”) até o app ser fechado.
+
+### Revisar manualmente
+![Tela de Revisar manualmente do FaxinaMac](docs/revisao.png)
+
+Em **Revisar manualmente** ficam backups de iPhone/iPad, Mail e Biblioteca de Fotos. O FaxinaMac mostra o tamanho e o caminho, mas não apaga nada daqui: o botão **Revelar** abre o local no Finder para você decidir manualmente.
+
+### Confirmação de limpeza
+![Confirmação de limpeza do FaxinaMac](docs/confirmacao.png)
+
+Antes de apagar, o app lista os itens selecionados e seus tamanhos. Quando há itens irreversíveis, é obrigatório marcar a caixa de ciência antes de liberar o botão **Apagar**.
+
+### Ajuda e atalhos
+![Ajuda e atalhos do FaxinaMac](docs/ajuda.png)
+
+O botão de ajuda na barra lateral abre um resumo das regras de segurança e dos atalhos `⌘R` (atualizar) e `⌘↩` (abrir a confirmação de limpeza).
 
 ## Destaques
 

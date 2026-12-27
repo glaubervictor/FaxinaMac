@@ -44,6 +44,7 @@ struct VisaoGeralView: View {
             .padding(.top, 22)
             .padding(.bottom, 32)
         }
+        .defaultScrollAnchor(.top)
     }
 
     private var hero: some View {

@@ -250,6 +250,7 @@ struct LimpezaView: View {
             .padding(.top, 18)
             .padding(.bottom, 32)
         }
+        .defaultScrollAnchor(.top)
         .sheet(isPresented: $confirmando) {
             ConfirmacaoView(modelo: modelo, confirmando: $confirmando,
                             cienteIrreversivel: $cienteIrreversivel)
