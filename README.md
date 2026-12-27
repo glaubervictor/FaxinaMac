@@ -9,6 +9,7 @@ Foi feito pensando no dia a dia de quem desenvolve no macOS: em vez de um “lim
 ## Destaques
 
 - **Nativo e leve:** SwiftUI/AppKit, sem dependências externas e sem servidor.
+- **Visual em tema escuro:** barra lateral com Visão geral, Limpeza e Revisar manualmente, cartões e tipografia **Roboto** embutida no app (não precisa instalar a fonte).
 - **100% local:** nada é enviado para a internet e não há telemetria.
 - **Seguro por padrão:** valida caminhos, não segue links simbólicos e confirma antes de apagar.
 - **Medição progressiva:** os itens aparecem conforme são medidos, sem travar a interface.
@@ -43,12 +44,19 @@ O FaxinaMac foi desenhado para evitar acidentes:
 
 ## Como usar
 
-Baixe ou compile o `FaxinaMac.app` e abra normalmente. O app escaneia os locais conhecidos ao iniciar; use **Atualizar** (`⌘R`) para medir de novo.
+Baixe ou compile o `FaxinaMac.app` e abra normalmente. O app escaneia os locais conhecidos ao iniciar; use **Verificar de novo** ou `⌘R` para medir de novo.
+
+A janela é organizada em três seções na barra lateral:
+
+- **Visão geral:** resumo do que dá para liberar, pendências de permissão, estado do Docker e uso do disco.
+- **Limpeza:** lista com busca, filtro “Só selecionáveis”, ordenação, categorias recolhíveis e o total marcado.
+- **Revisar manualmente:** backups, Mail e Fotos que o app apenas mostra com o botão **Revelar** — nada é apagado daqui.
+- **Avançado:** acesso rápido aos Ajustes de **Acesso Total ao Disco** e à ajuda com atalhos.
 
 Atalhos:
 
-- `⌘R` — atualizar a medição.
-- `⌘↩` — abrir a confirmação de limpeza.
+- `⌘R` — atualizar a medição (em qualquer tela).
+- `⌘↩` — abrir a confirmação de limpeza (na tela Limpeza).
 
 Também é possível fazer um scan pela linha de comando:
 
@@ -62,7 +70,7 @@ Também é possível fazer um scan pela linha de comando:
 ./build.sh
 ```
 
-O script compila os arquivos Swift, gera o ícone e cria `FaxinaMac.app` na raiz do projeto.
+O script compila os arquivos Swift, gera o ícone, copia as fontes Roboto para o bundle e cria `FaxinaMac.app` na raiz do projeto.
 
 Para instalar em Aplicativos:
 
@@ -83,16 +91,28 @@ Os testes usam uma pasta `HOME` temporária e cobrem, entre outras coisas: parsi
 
 ```text
 Sources/
-  App.swift      Interface SwiftUI, estado do app e resumo pós-limpeza
-  Catalog.swift  Catálogo de locais, itens Docker e varredura paralela
-  Engine.swift   Execução de comandos, validação de caminhos e remoção segura
+  App.swift           Janela principal, entrada do app e modos CLI
+  Estado.swift        Estado do app, limpeza progressiva/cancelável e helpers
+  Theme.swift         Tema escuro, fontes Roboto e componentes visuais
+  BarraLateral.swift  Navegação, cabeçalho, ajuda e diálogo de confirmação
+  VisaoGeral.swift    Painel de visão geral e cartões de métricas
+  Limpeza.swift       Lista de limpeza, filtros, ordenação e progresso
+  Revisao.swift       Itens de revisão manual com Revelar no Finder
+  Catalog.swift       Catálogo de locais, itens Docker e varredura paralela
+  Engine.swift        Execução de comandos, validação de caminhos e remoção segura
+Resources/
+  Fonts/              Roboto Regular/Medium/Bold e licença Apache 2.0
 Tests/
-  Testes.swift   Testes automatizados
+  Testes.swift        Testes automatizados
 tools/
   gerar-icone.swift
-build.sh         Gera o FaxinaMac.app
-test.sh          Compila e roda os testes
+build.sh              Gera o FaxinaMac.app com as fontes
+test.sh               Compila e roda os testes
 ```
+
+## Créditos
+
+A interface usa a fonte **Roboto**, do Google, licenciada sob Apache License 2.0 — veja `Resources/Fonts/Roboto-LICENSE.txt`. Os ícones são SF Symbols do macOS.
 
 ## Aviso
 

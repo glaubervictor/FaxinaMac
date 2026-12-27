@@ -247,6 +247,13 @@ enum ResultadoDocker {
     case ok([Item])
 }
 
+enum EstadoDocker {
+    case naoInstalado
+    case parado(String)
+    case erro(String)
+    case ok(Int)
+}
+
 private struct RedeDocker: Decodable {
     struct ValorQualquer: Decodable {
         init(from decoder: Decoder) throws {}
@@ -350,17 +357,18 @@ func medirDocker() -> ResultadoDocker {
     return .ok(itens)
 }
 
-func varrer(progresso: (([Item]) -> Void)? = nil) -> (itens: [Item], avisos: [String]) {
+func varrer(progresso: (([Item]) -> Void)? = nil) -> (itens: [Item], avisos: [String], estadoDocker: EstadoDocker) {
     let lista = medidores()
     var resultados = [Item?](repeating: nil, count: lista.count)
     var dockerItens: [Item] = []
     var avisoDocker: String? = nil
+    var estadoDocker: EstadoDocker = .naoInstalado
     let trava = NSLock()
 
-    func instantaneo() -> (itens: [Item], avisos: [String]) {
+    func instantaneo() -> (itens: [Item], avisos: [String], estadoDocker: EstadoDocker) {
         trava.lock()
         defer { trava.unlock() }
-        return (resultados.compactMap { $0 } + dockerItens, avisoDocker.map { [$0] } ?? [])
+        return (resultados.compactMap { $0 } + dockerItens, avisoDocker.map { [$0] } ?? [], estadoDocker)
     }
 
     DispatchQueue.concurrentPerform(iterations: lista.count + 1) { i in
@@ -371,10 +379,16 @@ func varrer(progresso: (([Item]) -> Void)? = nil) -> (itens: [Item], avisos: [St
             switch resultado {
             case .naoInstalado:
                 avisoDocker = nil
-            case .parado(let mensagem), .erro(let mensagem):
+                estadoDocker = .naoInstalado
+            case .parado(let mensagem):
                 avisoDocker = mensagem
+                estadoDocker = .parado(mensagem)
+            case .erro(let mensagem):
+                avisoDocker = mensagem
+                estadoDocker = .erro(mensagem)
             case .ok(let itens):
                 dockerItens = itens
+                estadoDocker = .ok(itens.count)
             }
             trava.unlock()
             mudou = true
