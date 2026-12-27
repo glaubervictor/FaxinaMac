@@ -2,6 +2,8 @@
 
 **FaxinaMac** é um utilitário nativo para macOS que ajuda a liberar espaço em disco com segurança e transparência. Ele mede caches, logs, versões antigas de ferramentas de desenvolvimento, containers Docker e outros arquivos que costumam acumular com o tempo — mostrando o tamanho de cada item antes de você decidir o que apagar.
 
+![Tela principal do FaxinaMac](docs/screenshot.png)
+
 Foi feito pensando no dia a dia de quem desenvolve no macOS: em vez de um “limpar tudo” genérico, o FaxinaMac separa o que é seguro do que é irreversível, bloqueia itens em uso e deixa você escolher exatamente o que remover.
 
 ## Destaques
