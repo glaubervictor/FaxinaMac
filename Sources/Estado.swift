@@ -67,10 +67,6 @@ final class Modelo: ObservableObject {
         return grupos.count
     }
 
-    private func selecionavel(_ item: Item) -> Bool {
-        !item.revisar && item.bytes != nil && appsAbertos(item.apps).isEmpty
-    }
-
     private func atualizarDisco() {
         if let v = try? URL(fileURLWithPath: home).resourceValues(
             forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey]),

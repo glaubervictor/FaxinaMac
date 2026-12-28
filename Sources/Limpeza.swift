@@ -80,9 +80,11 @@ struct Controles: View {
             HStack(spacing: 8) {
                 Button("Todos") { soSelecionaveis = false }
                     .buttonStyle(ChipFiltro(ativo: !soSelecionaveis))
+                    .recebeCliqueNaAtivacao()
                     .accessibilityAddTraits(!soSelecionaveis ? .isSelected : [])
                 Button("Só selecionáveis") { soSelecionaveis = true }
                     .buttonStyle(ChipFiltro(ativo: soSelecionaveis))
+                    .recebeCliqueNaAtivacao()
                     .accessibilityAddTraits(soSelecionaveis ? .isSelected : [])
 
                 Spacer()
@@ -151,9 +153,7 @@ struct LimpezaView: View {
             }
         }
         if soSelecionaveis {
-            lista = lista.filter {
-                !$0.irreversivel && $0.bytes != nil && appsAbertos($0.apps).isEmpty
-            }
+            lista = lista.filter(selecionavel)
         }
         switch ordem {
         case .tamanho:

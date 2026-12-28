@@ -166,6 +166,17 @@ struct CartaoFundo: ViewModifier {
 
 extension View {
     func cartao(_ raio: CGFloat = 14) -> some View { modifier(CartaoFundo(raio: raio)) }
+
+    /// Permite que o clique que ativa a janela já dispare o controle,
+    /// em vez de exigir um segundo clique.
+    @ViewBuilder
+    func recebeCliqueNaAtivacao() -> some View {
+        if #available(macOS 15.0, *) {
+            allowsWindowActivationEvents(true)
+        } else {
+            self
+        }
+    }
 }
 
 struct Ladrilho: View {

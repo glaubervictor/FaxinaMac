@@ -15,6 +15,13 @@ struct Item: Identifiable {
     var limpar: (Cancelamento?) throws -> Void
 }
 
+/// Pode ser marcado individualmente na lista (não é revisão manual, tem tamanho medido
+/// e nenhum app relacionado está aberto). Itens irreversíveis continuam selecionáveis,
+/// com o aviso e a confirmação extra na hora de apagar.
+func selecionavel(_ item: Item) -> Bool {
+    !item.revisar && item.bytes != nil && appsAbertos(item.apps).isEmpty
+}
+
 struct Categoria {
     let nome: String
     let icone: String

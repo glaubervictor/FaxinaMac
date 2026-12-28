@@ -4,6 +4,7 @@ import AppKit
 enum Secao: String, CaseIterable, Identifiable {
     case visaoGeral = "Visão geral"
     case limpeza = "Limpeza"
+    case projetos = "Projetos"
     case revisao = "Revisar manualmente"
 
     var id: String { rawValue }
@@ -12,6 +13,7 @@ enum Secao: String, CaseIterable, Identifiable {
         switch self {
         case .visaoGeral: return "gauge.with.dots.needle.67percent"
         case .limpeza: return "paintbrush.fill"
+        case .projetos: return "folder.fill"
         case .revisao: return "eye.fill"
         }
     }
@@ -20,6 +22,7 @@ enum Secao: String, CaseIterable, Identifiable {
         switch self {
         case .visaoGeral: return Tema.azulClaro
         case .limpeza: return Tema.laranja
+        case .projetos: return Tema.roxo
         case .revisao: return Tema.ciano
         }
     }
@@ -42,6 +45,7 @@ struct BotaoIcone: ButtonStyle {
 struct BarraLateral: View {
     @Binding var secao: Secao
     @ObservedObject var modelo: Modelo
+    @ObservedObject var projetos: ModeloProjetos
     @State private var avancadoAberto = false
     @State private var mostrandoAjuda = false
 
@@ -154,6 +158,14 @@ struct BarraLateral: View {
                         .padding(.vertical, 1)
                         .background(Tema.cartaoHover, in: Capsule())
                 }
+                if item == .projetos, !projetos.itens.isEmpty {
+                    Text("\(projetos.itens.count)")
+                        .font(.faxinaLegendaMedio)
+                        .foregroundStyle(ativo ? Tema.texto : Tema.textoSecundario)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background(Tema.cartaoHover, in: Capsule())
+                }
                 if item == .revisao, !modelo.revisaoItens.isEmpty {
                     Text("\(modelo.revisaoItens.count)")
                         .font(.faxinaLegendaMedio)
@@ -193,7 +205,18 @@ struct BarraLateral: View {
 
 struct CabecalhoPrincipal: View {
     let titulo: String
+    let secao: Secao
     @ObservedObject var modelo: Modelo
+    @ObservedObject var projetos: ModeloProjetos
+
+    private var emProjetos: Bool { secao == .projetos }
+    private var ocupado: Bool {
+        emProjetos ? (projetos.medindo || projetos.limpando) : (modelo.medindo || modelo.limpando)
+    }
+    private var textoOcupado: String? {
+        emProjetos ? (projetos.medindo ? (projetos.ocupado ?? "Analisando projetos…") : nil)
+                   : (modelo.medindo ? (modelo.ocupado ?? "Medindo…") : nil)
+    }
 
     var body: some View {
         ZStack {
@@ -201,10 +224,10 @@ struct CabecalhoPrincipal: View {
                 .font(.faxina(13.5, peso: .bold, relativo: .headline))
                 .foregroundStyle(Tema.texto)
             HStack {
-                if modelo.medindo {
+                if let textoOcupado {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small)
-                        Text(modelo.ocupado ?? "Medindo…")
+                        Text(textoOcupado)
                             .font(.faxinaLegenda)
                             .foregroundStyle(Tema.textoSecundario)
                             .lineLimit(1)
@@ -213,7 +236,11 @@ struct CabecalhoPrincipal: View {
                 }
                 Spacer()
                 Button {
-                    Task { await modelo.atualizar() }
+                    if emProjetos {
+                        Task { await projetos.atualizar() }
+                    } else {
+                        Task { await modelo.atualizar() }
+                    }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
@@ -221,8 +248,8 @@ struct CabecalhoPrincipal: View {
                 .help("Atualizar (⌘R)")
                 .accessibilityLabel("Atualizar")
                 .keyboardShortcut("r", modifiers: .command)
-                .disabled(modelo.medindo || modelo.limpando)
-                .opacity(modelo.medindo || modelo.limpando ? 0.4 : 1)
+                .disabled(ocupado)
+                .opacity(ocupado ? 0.4 : 1)
                 .padding(.trailing, 18)
             }
         }

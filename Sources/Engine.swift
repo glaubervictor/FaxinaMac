@@ -1,9 +1,17 @@
 import AppKit
 import Darwin
 
+/// Resolve links simbólicos e normaliza o caminho de forma consistente (inclusive /tmp → /private/tmp).
+func caminhoCanonico(_ caminho: String) -> String {
+    if let r = realpath(caminho, nil) {
+        defer { free(r) }
+        return String(cString: r)
+    }
+    return URL(fileURLWithPath: caminho).standardized.path
+}
+
 /// HOME vem do ambiente para permitir testar com uma pasta falsa.
-let home = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory())
-    .resolvingSymlinksInPath().path
+let home = caminhoCanonico(ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory())
 
 struct Falha: LocalizedError {
     let errorDescription: String?
@@ -205,21 +213,22 @@ func tamanho(_ caminhos: [String], timeout: TimeInterval = 120) -> Int64? {
     return total
 }
 
-/// Recusa caminhos fora da home ou que passem por link simbólico.
-func validar(_ caminho: String) throws {
-    let real = URL(fileURLWithPath: caminho).resolvingSymlinksInPath().path
-    guard caminho.hasPrefix(home + "/"), real == caminho else {
-        throw Falha("Caminho recusado (link simbólico ou fora da home): \(caminho)")
+/// Recusa caminhos fora da raiz autorizada (por padrão, a home) ou que passem por link simbólico.
+func validar(_ caminho: String, raiz: String = home) throws {
+    let base = caminhoCanonico(raiz)
+    let real = caminhoCanonico(caminho)
+    guard caminho.hasPrefix(base + "/"), real.hasPrefix(base + "/"), real == caminho else {
+        throw Falha("Caminho recusado (link simbólico ou fora da pasta autorizada): \(caminho)")
     }
 }
 
 func apagar(_ caminhos: [String], aPropriaPasta: Bool,
-            cancelamento: Cancelamento? = nil) throws {
+            cancelamento: Cancelamento? = nil, raiz: String = home) throws {
     let fm = FileManager.default
     var erros: [String] = []
     for caminho in caminhos where fm.fileExists(atPath: caminho) {
         if cancelamento?.cancelado == true { throw OperacaoCancelada() }
-        try validar(caminho)
+        try validar(caminho, raiz: raiz)
         let alvos = aPropriaPasta ? [caminho] : try fm.contentsOfDirectory(atPath: caminho).map { caminho + "/" + $0 }
         for alvo in alvos {
             if cancelamento?.cancelado == true { throw OperacaoCancelada() }
