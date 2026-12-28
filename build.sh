@@ -1,9 +1,41 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+
+VERSION="${VERSION:-1.0.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-1}"
+ARCHS="${ARCHS:-$(uname -m)}"
+
+if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    echo "VERSION inválida: $VERSION (use apenas números e pontos)" >&2
+    exit 1
+fi
+if ! [[ "$BUILD_NUMBER" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    echo "BUILD_NUMBER inválido: $BUILD_NUMBER (use apenas números e pontos)" >&2
+    exit 1
+fi
+
 APP=FaxinaMac.app
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS"
-swiftc -O -parse-as-library Sources/*.swift -o "$APP/Contents/MacOS/FaxinaMac"
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+BINARIOS=()
+for ARCH in $ARCHS; do
+    SAIDA="$TMP/FaxinaMac-$ARCH"
+    if [ "$ARCH" = "$(uname -m)" ]; then
+        swiftc -O -parse-as-library Sources/*.swift -o "$SAIDA"
+    else
+        swiftc -O -parse-as-library -target "$ARCH-apple-macos14.0" Sources/*.swift -o "$SAIDA"
+    fi
+    BINARIOS+=("$SAIDA")
+done
+if [ "${#BINARIOS[@]}" -gt 1 ]; then
+    lipo -create "${BINARIOS[@]}" -output "$APP/Contents/MacOS/FaxinaMac"
+else
+    cp "${BINARIOS[0]}" "$APP/Contents/MacOS/FaxinaMac"
+fi
+
 mkdir -p "$APP/Contents/Resources"
 cp -R Resources/Fonts "$APP/Contents/Resources/Fonts"
 ICONSET=$(mktemp -d)/AppIcon.iconset
@@ -17,7 +49,8 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleIdentifier</key><string>local.glauber.faxinamac</string>
 <key>CFBundleExecutable</key><string>FaxinaMac</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>${VERSION}</string>
+<key>CFBundleVersion</key><string>${BUILD_NUMBER}</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>ATSApplicationFontsPath</key><string>Fonts</string>

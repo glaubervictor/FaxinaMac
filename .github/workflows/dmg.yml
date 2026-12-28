@@ -1,0 +1,97 @@
+name: Gerar DMG
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão (ex.: 1.2.3). Em branco usa 0.0.0.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dmg-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-dmg:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rodar testes
+        run: ./test.sh
+
+      - name: Definir versão
+        env:
+          VERSAO_INFORMADA: ${{ inputs.versao }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [ -n "$VERSAO_INFORMADA" ]; then
+            VERSION="$VERSAO_INFORMADA"
+          else
+            VERSION="0.0.0"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Versão inválida: $VERSION (use apenas números e pontos)" >&2
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            DMG="FaxinaMac-${VERSION}.dmg"
+          else
+            DMG="FaxinaMac-${VERSION}-build.${GITHUB_RUN_NUMBER}.dmg"
+          fi
+          {
+            echo "VERSION=$VERSION"
+            echo "BUILD_NUMBER=${GITHUB_RUN_NUMBER}"
+            echo "DMG=$DMG"
+          } >> "$GITHUB_ENV"
+
+      - name: Gerar app universal
+        env:
+          ARCHS: arm64 x86_64
+        run: |
+          set -euo pipefail
+          ./build.sh
+          lipo -info FaxinaMac.app/Contents/MacOS/FaxinaMac
+          codesign --verify --deep --strict --verbose=2 FaxinaMac.app
+
+      - name: Gerar DMG
+        run: |
+          set -euo pipefail
+          STAGING=$(mktemp -d)
+          trap 'rm -rf "$STAGING"' EXIT
+          ditto FaxinaMac.app "$STAGING/FaxinaMac.app"
+          ln -s /Applications "$STAGING/Applications"
+          hdiutil create -volname FaxinaMac -srcfolder "$STAGING" -ov -format UDZO "$DMG"
+          hdiutil imageinfo "$DMG" >/dev/null
+
+      - name: Publicar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FaxinaMac-${{ env.VERSION }}-dmg
+          path: ${{ env.DMG }}
+          if-no-files-found: error
+
+      - name: Criar release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$DMG" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$DMG" \
+              --title "FaxinaMac ${VERSION}" \
+              --generate-notes \
+              --verify-tag
+          fi

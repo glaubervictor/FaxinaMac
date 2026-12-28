@@ -97,12 +97,37 @@ Também é possível fazer um scan pela linha de comando:
 
 O script compila os arquivos Swift, gera o ícone, copia as fontes Roboto para o bundle e cria `FaxinaMac.app` na raiz do projeto.
 
+Variáveis opcionais:
+
+```bash
+VERSION=1.2.3 BUILD_NUMBER=42 ARCHS="arm64 x86_64" ./build.sh
+```
+
+Com `ARCHS="arm64 x86_64"` é gerado um binário universal. Sem `ARCHS`, compila apenas para a arquitetura atual.
+
 Para instalar em Aplicativos:
 
 ```bash
 rm -rf /Applications/FaxinaMac.app
 ditto FaxinaMac.app /Applications/FaxinaMac.app
 ```
+
+## GitHub Actions (DMG)
+
+O workflow `.github/workflows/dmg.yml` roda testes, gera o app universal (`arm64` + `x86_64`) e cria um DMG com atalho para `/Applications`:
+
+- em push para `main`: publica o DMG como artifact do Actions;
+- manualmente (`workflow_dispatch`): permite informar uma versão;
+- em tag `v*`: além do artifact, cria uma GitHub Release com o DMG anexado.
+
+Exemplo de release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+O app é assinado ad-hoc. Sem certificado Developer ID e notarização da Apple, o macOS pode exibir aviso de segurança na primeira abertura.
 
 ## Testes
 
