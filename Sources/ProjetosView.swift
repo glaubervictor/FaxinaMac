@@ -64,6 +64,7 @@ struct ProjetosView: View {
                     estadoInicial
                 } else {
                     barraPasta
+                    explicacaoProjetos
 
                     if let resumo = modelo.resumoLimpeza {
                         ResumoLimpezaView(resumo: resumo) { modelo.resumoLimpeza = nil }
@@ -130,10 +131,24 @@ struct ProjetosView: View {
         VStack(spacing: 16) {
             EstadoVazio(icone: "folder.badge.plus",
                         titulo: "Escolha uma pasta de projetos",
-                        detalhe: "O FaxinaMac analisa cada projeto e encontra node_modules, builds do .NET e do Rust, caches e outros artefatos regeneráveis.")
+                        detalhe: "Encontra node_modules, builds e caches regeneráveis nos seus projetos. Nada é apagado sem revisão.")
             Button("Escolher pasta de projetos…") { escolherPasta() }
                 .buttonStyle(BotaoPrimario())
         }
+    }
+
+    private var explicacaoProjetos: some View {
+        HStack(alignment: .top, spacing: 9) {
+            Image(systemName: "info.circle.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Tema.roxo)
+            Text("O FaxinaMac varre os projetos em busca de node_modules, builds (.NET, Rust, Java, Flutter, Swift), caches (Python, Go) e outros artefatos regeneráveis. A exclusão é permanente e sempre passa por revisão.")
+                .font(.faxinaLegenda)
+                .foregroundStyle(Tema.textoSecundario)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
     }
 
     private var barraPasta: some View {
